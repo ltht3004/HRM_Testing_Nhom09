@@ -161,8 +161,8 @@
         <div class="nav-dropdown nav-item py-[16px]" id="baoCaoDropdown">
             <span class="cursor-pointer hover:text-[#d6b5a3] transition-colors select-none" onclick="toggleDropdown()">Báo cáo</span>
             <div class="nav-dropdown-menu" id="baoCaoMenu">
-                <a href="report/report_salary.html">Báo cáo lương</a>
-                <a href="report/report_attendance.html">Báo cáo chấm công</a>
+                <a href="{% url 'report:report_salary' %}">Báo cáo lương</a>
+                <a href="{% url 'report:report_attendance' %}">Báo cáo chấm công</a>
             </div>
         </div>
     </nav>
@@ -179,7 +179,7 @@
                 </div>
                 <div>
                     <!-- Very large number, scaled up proportionally -->
-                    <div class="text-[44px] font-bold text-gray-900 mb-1 leading-none">12</div>
+                    <div class="text-[44px] font-bold text-gray-900 mb-1 leading-none">{{ total_emp }}</div>
                     <div class="text-[16px] text-gray-400 font-medium mt-2">
                         <span class="text-green-500">+2</span> từ tháng trước
                     </div>
@@ -193,10 +193,10 @@
                     <i class="fa-solid fa-clipboard-list text-gray-800 text-2xl"></i>
                 </div>
                 <div>
-                    <div class="text-[44px] font-bold text-gray-900 mb-1 leading-none">2</div>
+                    <div class="text-[44px] font-bold text-gray-900 mb-1 leading-none">{{ pending_req }}</div>
                     <div class="text-[16px] text-gray-400 font-medium flex gap-3 mt-2">
-                        <span><span class="text-red-400">2</span> nghỉ phép</span>
-                        <span><span class="text-gray-400">3</span> đăng ký ca</span>
+                        <span><span class="text-red-400">{{ pending_leave }}</span> nghỉ phép</span>
+                        <span><span class="text-gray-400">{{ pending_shift }}</span> đăng ký ca</span>
                     </div>
                 </div>
             </div>
@@ -208,9 +208,9 @@
                     <i class="fa-solid fa-user-clock text-gray-800 text-2xl"></i>
                 </div>
                 <div>
-                    <div class="text-[44px] font-bold text-gray-900 mb-1 leading-none">5/5</div>
+                    <div class="text-[44px] font-bold text-gray-900 mb-1 leading-none">{{ today_attendance }}/{{ total_emp }}</div>
                     <div class="text-[16px] text-gray-400 font-medium mt-2">
-                        <span class="text-green-500">100%</span> đã chấm công
+                        <span class="text-green-500">{{ attendance_rate }}%</span> đã chấm công
                     </div>
                 </div>
             </div>
@@ -222,7 +222,7 @@
                     <i class="fa-solid fa-coins text-gray-800 text-2xl"></i>
                 </div>
                 <div>
-                    <div class="text-[44px] font-bold text-gray-900 mb-1 leading-none">21tr</div>
+                    <div class="text-[44px] font-bold text-gray-900 mb-1 leading-none">{{ total_salary_m }}tr</div>
                     <div class="text-[16px] text-gray-400 font-medium mt-2">
                         <span class="text-green-500">+1.6%</span> so với tháng trước
                     </div>
@@ -239,27 +239,14 @@
                 <div class="absolute top-[35px] left-[40px] z-10">
                     <h3 class="font-bold text-gray-900 text-[20px] leading-[1.25] mb-5 tracking-tight">Tổng giờ<br>làm
                         theo<br>tháng</h3>
-                    <div class="text-[32px] font-extrabold text-[#0f172a]">110 giờ</div>
+                    <div class="text-[32px] font-extrabold text-[#0f172a]">{{ total_hours_this_month }} giờ</div>
                 </div>
 
-                <!-- Monthly Weekly Daily -->
-                <div
-                    class="absolute top-[45px] right-[40px] z-10 flex gap-[22px] text-[15px] text-gray-400 font-medium font-sans mt-[5px]">
-                    <span class="text-gray-900 font-bold border-b-[2px] border-gray-900 pb-[4px]">Monthly</span>
-                    <span class="cursor-pointer hover:text-gray-600 transition pt-[1px]">Weekly</span>
-                    <span class="cursor-pointer hover:text-gray-600 transition pt-[1px]">Daily</span>
-                </div>
-
-                <!-- Percent text -->
-                <div class="absolute top-[85px] left-[32%] flex items-start text-[14px] text-gray-500 font-medium z-10">
-                    <i class="fa-solid fa-caret-up text-[#4180fe] mr-[8px] text-[20px] mt-[-2px]"></i>
-                    <span class="text-right leading-[1.3] text-[#71717a]">+9% từ tháng<br>trước</span>
-                </div>
-
+ 
+ 
                 <!-- "ĐI LẠC COFFEE" -->
-                <div class="absolute top-[135px] right-[25%] text-left z-10">
-                    <div class="text-[20px] text-[#785438] font-bold tracking-[0.02em] leading-[1.6]">ĐI LẠC<br>COFFEE
-                    </div>
+                <div class="absolute top-[80px] right-[10%] text-right z-10">
+                    <div class="text-[20px] text-[#785438] font-bold tracking-[0.02em] leading-[1.6]">ĐI LẠC COFFEE</div>
                 </div>
 
                 <!-- Chart container occupying the space below -->
@@ -325,9 +312,9 @@
         new Chart(ctxHours, {
             type: 'line',
             data: {
-                labels: ['', ['Aug', 'ust'], '', ['Septem', 'ber'], '', ['Octo', 'ber'], '', ['Novem', 'ber'], '', ['Decem', 'ber'], '', ['Janu', 'ary'], '', ['Febru', 'ary']],
+                labels: {{ chart_hours_labels|safe }},
                 datasets: [{
-                    data: [420, 200, 260, 180, 480, 240, 440, 220, 680, 360, 720, 460, 760, 420],
+                    data: {{ chart_hours_values|safe }},
                     borderColor: '#4180fe',
                     backgroundColor: '#4180fe',
                     borderWidth: 0,
@@ -476,10 +463,10 @@
         new Chart(ctxRoles, {
             type: 'doughnut',
             data: {
-                labels: ['Giữ xe', 'Phục vụ', 'Pha chế'],
+                labels: {{ roles_labels|safe }},
                 datasets: [{
-                    data: [8, 3, 1],
-                    backgroundColor: ['#6cd48a', '#914bd8', '#ec7a48'],
+                    data: {{ roles_counts|safe }},
+                    backgroundColor: ['#4180fe', '#6cd48a', '#914bd8', '#ec7a48', '#f5a198', '#61c9e4'],
                     borderWidth: 1,
                     borderColor: '#fff',
                     hoverOffset: 4
@@ -500,14 +487,7 @@
                             usePointStyle: true,
                             pointStyle: 'circle',
                             color: '#4b5563',
-                            font: { size: 16, weight: '500', family: "'Montserrat', sans-serif" },
-                            generateLabels: function (chart) {
-                                return [
-                                    { text: 'Giữ xe', fillStyle: '#4572ed', strokeStyle: '#4572ed', pointStyle: 'circle', datasetIndex: 0 },
-                                    { text: 'Phục vụ', fillStyle: '#6cd48a', strokeStyle: '#6cd48a', pointStyle: 'circle', datasetIndex: 0 },
-                                    { text: 'Pha chế', fillStyle: '#b444dc', strokeStyle: '#b444dc', pointStyle: 'circle', datasetIndex: 0 }
-                                ];
-                            }
+                            font: { size: 16, weight: '500', family: "'Montserrat', sans-serif" }
                         }
                     },
                     tooltip: { enabled: false }
@@ -556,9 +536,9 @@
             data: {
                 labels: [''],
                 datasets: [
-                    { label: '2025', data: [73.63], backgroundColor: '#a380fa', barThickness: 75 },
-                    { label: '2024', data: [67.35], backgroundColor: '#f5a198', barThickness: 75 },
-                    { label: '2023', data: [44.9], backgroundColor: '#6bcfce', barThickness: 75 }
+                    {% for item in salary_by_year %}
+                    { label: '{{ item.year }}', data: [{{ item.total }}], backgroundColor: ['#a380fa', '#f5a198', '#6bcfce'][{{ forloop.counter0 }} % 3], barThickness: 75 }{% if not forloop.last %},{% endif %}
+                    {% endfor %}
                 ]
             },
             options: {
@@ -619,11 +599,11 @@
         new Chart(ctxRolesBar, {
             type: 'bar',
             data: {
-                labels: ['0', '1', '2'],
+                labels: {{ month_labels|safe }},
                 datasets: [
-                    { label: 'Giữ xe', data: [3, 14, 20], backgroundColor: '#d34a6e', barPercentage: 0.9, categoryPercentage: 0.8 },
-                    { label: 'Pha chế', data: [42, 45, 54], backgroundColor: '#f5a198', barPercentage: 0.9, categoryPercentage: 0.8 },
-                    { label: 'Phục vụ', data: [15, 76, 80], backgroundColor: '#61c9e4', barPercentage: 0.9, categoryPercentage: 0.8 }
+                    {% for ds in roles_datasets %}
+                    { label: '{{ ds.label }}', data: {{ ds.data|safe }}, backgroundColor: '{{ ds.color }}', barPercentage: 0.9, categoryPercentage: 0.8 }{% if not forloop.last %},{% endif %}
+                    {% endfor %}
                 ]
             },
             options: {

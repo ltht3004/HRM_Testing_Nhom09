@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Đi Lạc Coffee - Bảng lương{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/salary.css' %}" />
+{% endblock %}
+
+{% block content %}
+    <!-- PAGE BẢNG LƯƠNG -->
+    <main id="salaryPage" class="salary-page">
+        <section class="salary-panel">
+            <div class="toolbar-row">
+                <div class="month-filter-group">
+                    <select id="monthSelect" class="month-input">
+                        <option value="">Tháng</option>
+                        <option value="01">Tháng 1</option>
+                        <option value="02">Tháng 2</option>
+                        <option value="03">Tháng 3</option>
+                        <option value="04">Tháng 4</option>
+                        <option value="05">Tháng 5</option>
+                        <option value="06">Tháng 6</option>
+                        <option value="07">Tháng 7</option>
+                        <option value="08">Tháng 8</option>
+                        <option value="09">Tháng 9</option>
+                        <option value="10">Tháng 10</option>
+                        <option value="11">Tháng 11</option>
+                        <option value="12">Tháng 12</option>
+                    </select>
+
+                    <select id="yearSelect" class="month-input">
+                        <option value="">Năm</option>
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                        <option value="2027">2027</option>
+                    </select>
+                </div>
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input id="searchInput" type="text" placeholder="Tìm kiếm" />
+                </div>
+
+                <button id="btnSearch" class="action-btn" type="button">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Tìm kiếm</span>
+                </button>
+
+                <button id="btnCalculateSalary" class="action-btn" type="button">
+                    <i class="fa-regular fa-rectangle-list"></i>
+                    <span>Tính lương</span>
+                </button>
+
+                <button id="btnExportSalary" class="action-btn" type="button">
+                    <i class="fa-regular fa-file-lines"></i>
+                    <span>In/Xuất</span>
+                </button>
+            </div>
+
+            <div class="filter-tabs">
+                <button class="filter-tab active" data-status="pending">Đang chờ duyệt</button>
+                <button class="filter-tab" data-status="approved">Đã duyệt</button>
+                <button class="filter-tab" data-status="rejected">Đã từ chối</button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="salary-table">
+                    <thead>
+                        <tr id="salaryTableHeadRow">
+                            <th>STT</th>
+                            <th>Mã lương</th>
+                            <th>Mã NV</th>
+                            <th>Tháng</th>
+                            <th>Lương cơ bản</th>
+                            <th>Lương theo giờ</th>
+                            <th>Số giờ làm</th>
+                            <th>Thưởng</th>
+                            <th>Phạt</th>
+                            <th>Lương thực lãnh</th>
+                            <th>Hành động</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payrollTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- PAGE XUẤT / IN -->
+    <main id="exportPage" class="salary-page" style="display: none;">
+        <section class="salary-panel export-layout">
+            <h2 class="export-title">Xuất/In phiếu lương</h2>
+
+            <div class="export-toolbar">
+                <input id="exportMonth" type="month" class="month-input" value="2026-02" />
+            </div>
+
+            <div class="table-wrap export-table-wrap">
+                <table class="salary-table export-table">
+                    <thead>
+                        <tr>
+                            <th class="checkbox-col">
+                                <input type="checkbox" id="checkAllExport" />
+                            </th>
+                            <th>Mã nhân viên</th>
+                            <th>Lương thực lĩnh</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="exportTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="export-controls">
+                <div class="format-group">
+                    <div class="format-dropdown">
+                        <button id="btnChooseFormat" class="export-btn main-btn selected-format-btn" type="button">
+                            Chọn định dạng <span class="caret">▼</span>
+                        </button>
+
+                        <div id="formatDropdownMenu" class="format-dropdown-menu">
+                            <button id="btnExportPdf" class="dropdown-item" type="button">PDF</button>
+                            <button id="btnExportExcel" class="dropdown-item" type="button">Excel</button>
+                        </div>
+                    </div>
+
+                    <button id="btnDoExport" class="export-btn sub-btn" type="button">Xuất</button>
+                    <button id="btnPrintSalary" class="export-btn main-btn" type="button">In</button>
+                </div>
+            </div>
+
+            <div style="margin-top: 16px; text-align: right;">
+                <button id="btnBack" class="action-btn" type="button" style="width: auto; min-width: 100px;">
+                    Quay lại
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- POPUP XÓA -->
+    <div id="deletePopup" class="popup-overlay no-print">
+        <div class="delete-popup">
+            <div class="delete-popup-icon">
+                <i class="fa-solid fa-exclamation"></i>
+            </div>
+
+            <h3 class="delete-popup-title">XÁC NHẬN XÓA</h3>
+
+            <p class="delete-popup-text">
+                Bạn có chắc chắn muốn xóa bảng lương này?
+            </p>
+
+            <div class="delete-popup-actions">
+                <button id="btnCancelDelete" class="popup-btn popup-btn-cancel" type="button">Không</button>
+                <button id="btnConfirmDelete" class="popup-btn popup-btn-confirm" type="button">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP THÔNG BÁO -->
+    <div id="messagePopup" class="message-popup-wrap no-print">
+        <div id="messagePopupBox" class="message-popup-box success">
+            <div class="message-popup-content">
+                <span id="messagePopupText">Thao tác thành công</span>
+                <i id="messagePopupIcon" class="fa-solid fa-circle-check"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP TÍNH LƯƠNG -->
+    <div id="salaryCalcModal" class="popup-overlay no-print">
+        <div class="calc-modal">
+            <div class="calc-modal-header">
+                <h3>TÍNH LƯƠNG</h3>
+                <button id="closeCalcModal" type="button" class="calc-close-btn">&times;</button>
+            </div>
+
+            <div class="calc-modal-body">
+                <div class="calc-filter-row" style="display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-bottom: 16px;">
+                    <div style="flex: 1; min-width: 180px;">
+                        <label for="calcMonthSelect">Chọn tháng</label>
+                        <select id="calcMonthSelect" class="month-input" style="width: 100%;">
+                            <option value="" selected>-- Tháng --</option>
+                            <option value="01">01</option>
+                            <option value="02">02</option>
+                            <option value="03">03</option>
+                            <option value="04">04</option>
+                            <option value="05">05</option>
+                            <option value="06">06</option>
+                            <option value="07">07</option>
+                            <option value="08">08</option>
+                            <option value="09">09</option>
+                            <option value="10">10</option>
+                            <option value="11">11</option>
+                            <option value="12">12</option>
+                        </select>
+                    </div>
+
+                    <div style="flex: 1; min-width: 180px;">
+                        <label for="calcYearSelect">Chọn năm</label>
+                        <select id="calcYearSelect" class="month-input" style="width: 100%;">
+                            <option value="" selected>-- Năm --</option>
+                            <option value="2025">2025</option>
+                            <option value="2026">2026</option>
+                            <option value="2027">2027</option>
+                        </select>
+                    </div>
+
+                    <button id="btnShowCalcEmployees" type="button" class="action-btn" style="min-width: 120px;">
+                        Hiển thị
+                    </button>
+                </div>
+
+                <div class="calc-table-wrap">
+                    <table class="calc-table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Mã NV</th>
+                                <th>Số giờ làm</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calcTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="calc-modal-actions">
+                <button id="btnCancelCalc" type="button" class="calc-btn calc-btn-cancel">Hủy</button>
+                <button id="btnStartCalc" type="button" class="calc-btn calc-btn-confirm">Tính lương</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP CHI TIẾT LƯƠNG -->
+    <div id="salaryDetailModal" class="popup-overlay no-print">
+        <div class="salary-detail-modal">
+            <div class="salary-detail-header">
+                <div class="salary-detail-title-wrap">
+                    <h3>Tính lương</h3>
+                    <span id="salaryCodePreview" class="salary-code-text"></span>
+                </div>
+                <button id="closeSalaryDetailModal" type="button" class="calc-close-btn">&times;</button>
+            </div>
+
+            <div class="salary-detail-topbar">
+                <div id="salaryEmployeePreview" class="salary-detail-chip"></div>
+                <div id="salaryMonthPreview" class="salary-detail-chip"></div>
+            </div>
+
+            <div class="salary-detail-grid">
+                <div class="salary-field">
+                    <label>Lương cơ bản</label>
+                    <input id="detailBaseSalary" type="number" min="0" step="1000" />
+                </div>
+
+                <div class="salary-field">
+                    <label>Lương / giờ</label>
+                    <input id="detailHourlyRate" type="number" min="0" step="1000" />
+                </div>
+
+                <div class="salary-field">
+                    <label>Giờ làm</label>
+                    <input id="detailWorkedHours" type="number" min="0" step="0.5" />
+                </div>
+
+                <div class="salary-field">
+                    <label>Thưởng</label>
+                    <input id="detailBonus" type="number" min="0" step="1000" value="0" />
+                </div>
+
+                <div class="salary-field">
+                    <label>Phạt</label>
+                    <input id="detailPenalty" type="number" min="0" step="1000" value="0" />
+                </div>
+            </div>
+
+            <div class="salary-total-box">
+                <div class="salary-total-label">Tổng lương</div>
+                <div id="detailNetSalary" class="salary-total-value">0 VNĐ</div>
+            </div>
+
+            <div class="salary-detail-actions">
+                <button id="btnSaveSalary" type="button" class="calc-btn calc-btn-confirm">Lưu</button>
+                <button id="btnCancelSalaryDetail" type="button" class="calc-btn calc-btn-cancel">Hủy</button>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/salary.js' %}"></script>
+{% endblock %}

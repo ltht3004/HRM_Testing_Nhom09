@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Đi Lạc Coffee - Yêu cầu{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/request.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="request-page">
+    <section class="request-panel">
+        <div class="toolbar-row">
+            <select id="requestTypeFilter" class="request-type-select">
+                <option value="all">Loại yêu cầu: Tất cả</option>
+                <option value="Nghỉ phép">Loại yêu cầu: Nghỉ phép</option>
+                <option value="Đăng ký ca">Loại yêu cầu: Đăng ký ca</option>
+            </select>
+
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="searchInput" type="text" placeholder="Nhập tên nhân viên">
+            </div>
+
+            <button id="btnSearch" class="action-btn" type="button">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Tìm kiếm</span>
+            </button>
+        </div>
+
+        <div class="filter-tabs">
+            <button class="filter-tab active" data-status="all">Tất cả</button>
+            <button class="filter-tab" data-status="pending">Đang chờ duyệt</button>
+            <button class="filter-tab" data-status="approved">Đã duyệt</button>
+            <button class="filter-tab" data-status="rejected">Đã từ chối</button>
+        </div>
+
+        <div class="table-wrap">
+            <table class="request-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Mã yêu cầu</th>
+                        <th>Mã nhân viên</th>
+                        <th>Tên nhân viên</th>
+                        <th>Loại yêu cầu</th>
+                        <th>Ca làm</th>
+                        <th>Ngày đăng ký</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="requestTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<!-- POPUP CHI TIẾT -->
+<div id="requestDetailModal" class="popup-overlay no-print">
+    <div class="request-detail-modal">
+        <div class="request-detail-header">
+            <h3>Chi tiết yêu cầu</h3>
+            <button id="closeRequestDetailModal" type="button" class="detail-close-btn">&times;</button>
+        </div>
+
+        <div class="request-detail-body">
+            <div class="request-user-card">
+                <div class="request-user-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+
+                <div class="request-user-info">
+                    <div id="detailEmployeeName" class="request-user-name">Nguyễn Văn An</div>
+                    <div id="detailEmployeeCodeText" class="request-user-code">Mã nhân viên - NV001</div>
+                </div>
+            </div>
+
+            <div id="requestDetailFields" class="request-detail-fields"></div>
+        </div>
+
+        <div class="request-detail-actions center-actions">
+            <button id="btnApproveRequest" class="detail-btn approve-btn" type="button">
+                <i class="fa-solid fa-check"></i>
+                <span>Duyệt</span>
+            </button>
+
+            <button id="btnRejectRequest" class="detail-btn reject-btn danger-btn" type="button">
+                <i class="fa-solid fa-xmark"></i>
+                <span>Từ chối</span>
+            </button>
+
+            <button id="btnCloseRequestDetail" class="detail-btn close-btn" type="button" style="display:none;">
+                Đóng
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP TỪ CHỐI -->
+<div id="rejectReasonModal" class="popup-overlay no-print">
+    <div class="reject-modal">
+        <div class="reject-modal-header">
+            <h3>Từ chối yêu cầu</h3>
+            <button id="closeRejectReasonModal" type="button" class="detail-close-btn">&times;</button>
+        </div>
+
+        <div class="reject-modal-body">
+            <textarea id="rejectReasonInput" class="reject-reason-textarea" placeholder="Nhập lý do từ chối"></textarea>
+            <div id="rejectReasonError" class="reject-error-text">*Vui lòng nhập lý do từ chối</div>
+        </div>
+
+        <div class="reject-modal-actions">
+            <button id="btnConfirmReject" class="detail-btn reject-btn danger-btn" type="button">
+                Xác nhận từ chối
+            </button>
+            <button id="btnCancelReject" class="detail-btn cancel-brown-btn" type="button">
+                Hủy
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP THÔNG BÁO -->
+<div id="messagePopup" class="message-popup-wrap no-print">
+    <div id="messagePopupBox" class="message-popup-box success">
+        <div class="message-popup-content">
+            <span id="messagePopupText">Duyệt yêu cầu thành công</span>
+            <i id="messagePopupIcon" class="fa-solid fa-circle-check"></i>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/request.js' %}"></script>
+{% endblock %}
+opdown");
+if (dd && !dd.contains(e.target)) {
+dd.classList.remove("open");
+}
+});
+</script>
+<script src="../../assets/js/request.js"></script>
+</body>
+
+</html>

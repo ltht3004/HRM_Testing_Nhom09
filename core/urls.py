@@ -28,14 +28,18 @@ import os
 def favicon_view(request):
     return HttpResponse(status=204)
 
+import pages.views
+
 urlpatterns = [
-    path('', lambda r: HttpResponseRedirect('/index.html')),
+    path('', lambda r: HttpResponseRedirect('/dashboard/')),
     path('admin/', admin.site.urls),
     path('favicon.ico', favicon_view),
     
     # Modules
+    path('dashboard/', pages.views.dashboard, name='dashboard'),
     path('salary/', include('pages.salary.urls')),
     path('requests/', include('pages.request.urls')),
+    path('report/', include('pages.report.urls', namespace='report')),
     
     # Shortcuts
     path('salary', lambda r: HttpResponseRedirect('/pages/salary/salary.html')),
